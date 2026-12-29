@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod magnet;
+mod search;
+use search::FilterTab;
 mod backoff;
 mod net;
 mod source;
@@ -83,13 +85,6 @@ fn tray_retry_due(retry_at: Option<Instant>, now: Instant) -> bool {
     retry_at.is_none_or(|at| now >= at)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum FilterTab {
-    All,
-    Adobe,
-    Autodesk,
-}
-
 fn main() -> Result<(), eframe::Error> {
     // The guard must outlive the UI. If the lock cannot be taken for any reason other than
     // "already running", start anyway: a broken data directory must not stop the app.
@@ -140,6 +135,7 @@ fn create_ui() -> Result<(), eframe::Error> {
         autodesk_path,
         skip_local_scan: false,
         filter_tab: FilterTab::All,
+        query: String::new(),
         status: None,
         online_error: None,
         tray: None,
@@ -188,6 +184,7 @@ struct MonkrusApp {
     autodesk_path: Option<PathBuf>,
     skip_local_scan: bool,
     filter_tab: FilterTab,
+    query: String,
     status: Option<String>,
     online_error: Option<net::FetchError>,
     tray: Option<TrayState>,
@@ -380,29 +377,36 @@ impl MonkrusApp {
             return;
         };
 
-        ui.horizontal(|ui| {
+        let previous = self.filter_tab;
+        let edited = ui.horizontal_wrapped(|ui| {
             ui.label("Filter:");
             ui.selectable_value(&mut self.filter_tab, FilterTab::All, "All");
             ui.selectable_value(&mut self.filter_tab, FilterTab::Adobe, "Adobe");
             ui.selectable_value(&mut self.filter_tab, FilterTab::Autodesk, "Autodesk");
-        });
+            ui.add_space(10.0);
+            search::field(ui, &mut self.query, !self.cookie_window_open)
+        }).inner;
         ui.add_space(4.0);
 
         let mut open_error = None;
-        egui::ScrollArea::vertical().show(ui, |ui| {
+        let mut scroll = egui::ScrollArea::vertical();
+        if edited || previous != self.filter_tab {
+            scroll = scroll.vertical_scroll_offset(0.0);
+        }
+        scroll.show(ui, |ui| {
             ui.set_width(ui.available_width());
             if !local_app_list.is_empty() {
                 section_header(ui, "Updates");
-                updates_header(ui);
-                for (index, local_app) in local_app_list
-                    .iter()
-                    .filter(|app| match self.filter_tab {
-                        FilterTab::All => true,
-                        FilterTab::Adobe => app.vendor == AppVendor::Adobe,
-                        FilterTab::Autodesk => app.vendor == AppVendor::Autodesk,
-                    })
-                    .enumerate()
-                {
+                let mut rows = local_app_list.iter().filter(|app| self.filter_tab.matches(
+                    &self.query, app.vendor, &app.name, &app.version,
+                    app.newest_online.as_ref().map(|v| v.version.as_str()),
+                )).peekable();
+                if rows.peek().is_none() {
+                    ui.weak("No matching installed applications.");
+                } else {
+                    updates_header(ui);
+                }
+                for (index, local_app) in rows.enumerate() {
                     if let Some(error) = update_row(ui, local_app, index) {
                         open_error = Some(error);
                     }
@@ -411,16 +415,15 @@ impl MonkrusApp {
             }
 
             section_header(ui, "Online found apps");
-            online_apps_header(ui);
-            for (index, online_app) in online_app_list
-                .iter()
-                .filter(|app| match self.filter_tab {
-                    FilterTab::All => true,
-                    FilterTab::Adobe => app.vendor == AppVendor::Adobe,
-                    FilterTab::Autodesk => app.vendor == AppVendor::Autodesk,
-                })
-                .enumerate()
-            {
+            let mut rows = online_app_list.iter().filter(|app| self.filter_tab.matches(
+                &self.query, app.vendor, &app.name, &app.version, None,
+            )).peekable();
+            if rows.peek().is_none() {
+                ui.weak("No matching online applications.");
+            } else {
+                online_apps_header(ui);
+            }
+            for (index, online_app) in rows.enumerate() {
                 if let Some(error) = online_app_row(ui, online_app, index) {
                     open_error = Some(error);
                 }
@@ -1124,8 +1127,7 @@ fn action_buttons(ui: &mut egui::Ui, width: f32, magnet: &str) -> Option<String>
         |ui| {
             let button_width = ui.spacing().interact_size.x * 2.0 + ui.spacing().item_spacing.x;
             let url_width = (width - button_width - ui.spacing().item_spacing.x).max(80.0);
-            ui.add_sized([url_width, 34.0], egui::Label::new(magnet).truncate())
-                .on_hover_text(magnet);
+            search::magnet_label(ui, url_width, magnet);
             if ui
                 .add_sized(
                     [ui.spacing().interact_size.x, 34.0],
