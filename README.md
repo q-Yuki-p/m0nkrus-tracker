@@ -1,46 +1,46 @@
+<div align="center">
+
 # M0nkrus Tracker
 
-**Windows x64 · v0.5.0**
+[![Release v0.5.0](https://img.shields.io/badge/release-v0.5.0-blue?style=flat-square)](https://github.com/q-Yuki-p/m0nkrus-tracker/releases/tag/v0.5.0)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)](https://github.com/q-Yuki-p/m0nkrus-tracker/releases/latest)
+[![License GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-green?style=flat-square)](LICENSE)
 
-Compare installed Adobe and Autodesk applications with recent tracker listings. The app reads product versions from the Windows Registry and Autodesk UPI2 metadata. You can also browse releases without selecting an installation folder.
+Check installed Adobe and Autodesk versions against recent M0nkrus releases, or browse the catalog without scanning your PC.
 
-![M0nkrus Tracker showing installed Adobe and Autodesk versions and recent online listings](assets/example.png)
+<img src="./assets/example.png" alt="M0nkrus Tracker showing installed versions and online releases for Adobe and Autodesk" width="700" />
 
-## Get started
+</div>
 
-1. Download `M0nkrus-Tracker.exe` from [Releases](https://github.com/q-Yuki-p/m0nkrus-tracker/releases).
-2. Run the executable. If your applications are installed outside the default folders, select their folders or choose **Browse online only**.
-3. Use **All**, **Adobe**, or **Autodesk** to filter the results. **Refresh** scans again and updates the listings.
+## Features
 
-**Up to date** means the selected tracker has no newer matching release in the first three pages (up to 150 listings). **Not listed** means no matching release was found there. Neither status verifies the latest official vendor version.
+- Compare installed versions and filter results by Adobe or Autodesk.
+- Browse online releases and open or copy magnet links.
+- Switch between UzTracker (default) and RuTracker.
+- Keep the last successful list available offline.
+- Start with Windows, run in the system tray and receive daily update notifications.
 
-**Open** sends a magnet link to your registered client. **Copy** places it on the clipboard. The tracker does not install updates automatically. Only use software you are authorized to download.
+## How it works
 
-## Background checks
+1. The app reads installed versions from the Windows Registry and Autodesk UPI2 metadata. Choose **Browse online only** to skip this step.
+2. It checks the first three pages of the selected tracker, covering up to 150 listings.
+3. It compares matching versions and shows available updates. **Up to date** means no newer match was found. **Not listed** means no match was found. The app does not install updates automatically.
 
-Enable **Start on boot** to launch at Windows sign-in. Enable **Check for updates in background daily** to receive Windows notifications while the app runs in the system tray.
+**UzTracker** downloads a public shared session from Cloudflare R2 on first use and caches it until expiry or rejection. If the replacement is still expired or rejected, the app waits 15 minutes before checking R2 again. Use **Cookie** to supply a personal login or **Reset to default** to remove it.
 
-## Sources and privacy
+**Privacy:** Personal cookies are stored in plain text under `%LOCALAPPDATA%\M0nkrus Tracker`. Cached links and screenshots may contain an account-specific announce key. RuTracker uses unencrypted HTTP, so verify links before opening them.
 
-- **UzTracker** is the default. On first use the app downloads a shared session from a public Cloudflare R2 URL. It caches the session locally and checks for a replacement after expiry or rejection. If the shared session is still expired or rejected, the next R2 check waits 15 minutes.
-- **Cookie** lets you paste a personal `bb_data` cookie or browser export. A personal cookie takes priority. **Reset to default** removes that override.
-- **RuTracker** uses unencrypted HTTP. Listings and links can be modified in transit. The app does not send the UzTracker cookie to this source.
+## How to install from source
 
-Windows remembers your source selection. The app keeps separate cached lists in `%LOCALAPPDATA%\M0nkrus Tracker` and retains the previous list when a refresh fails. Personal cookies are stored in plain text. Magnet links may include an account-specific announce key. Treat cached files, copied links and screenshots as sensitive.
+1. Install [Rust](https://www.rust-lang.org/tools/install) 1.92 or newer with the Windows MSVC toolchain and Windows SDK.
+2. Run `cargo test --locked` in the project folder.
+3. Run `cargo build --release --locked`.
+4. Launch `target\release\M0nkrus-Tracker.exe`.
 
-## Build and test
+Prebuilt Windows x64 binaries are available on the [Releases page](https://github.com/q-Yuki-p/m0nkrus-tracker/releases).
 
-Use Rust 1.92 or newer with the Windows MSVC toolchain and the Windows SDK.
+## License
 
-```powershell
-cargo test --locked
-cargo build --release --locked
-```
+This project is a modified version of [oSumAtrIX/m0nkrus-adobe-tracker](https://github.com/oSumAtrIX/m0nkrus-adobe-tracker). Changes in v0.5.0 (December 29, 2026) include Autodesk support, tracker selection, shared session management and coordinated cache updates.
 
-The executable is written to `target\release\M0nkrus-Tracker.exe`. Live network tests are ignored by default.
-
-## Credits and license
-
-Based on [oSumAtrIX/m0nkrus-adobe-tracker](https://github.com/oSumAtrIX/m0nkrus-adobe-tracker). This version adds Autodesk tracking, source selection, shared session management and coordinated background refreshes. Adobe and Autodesk are trademarks of their respective owners. This project is independent of both vendors.
-
-Licensed under [GPL-3.0-or-later](LICENSE).
+Licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
