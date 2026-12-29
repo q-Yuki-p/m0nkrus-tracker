@@ -2,18 +2,19 @@
 
 # M0nkrus Tracker
 
-[![Release v0.5.0](https://img.shields.io/badge/release-v0.5.0-blue?style=flat-square)](https://github.com/q-Yuki-p/m0nkrus-tracker/releases/tag/v0.5.0)
+[![Release v0.5.1](https://img.shields.io/badge/release-v0.5.1-blue?style=flat-square)](https://github.com/q-Yuki-p/m0nkrus-tracker/releases/tag/v0.5.1)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)](https://github.com/q-Yuki-p/m0nkrus-tracker/releases/latest)
 [![License GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-green?style=flat-square)](LICENSE)
 
 Check installed Adobe and Autodesk versions against recent M0nkrus releases, or browse the catalog without scanning your PC.
 
-<img src="./assets/example.png" alt="M0nkrus Tracker showing installed versions and online releases for Adobe and Autodesk" width="700" />
+<img src="./assets/example.png" alt="M0nkrus Tracker showing the search bar, vendor filters and both application lists" width="100%" />
 
 </div>
 
 ## Features
 
+- Search both lists by name or version as you type. Press **Ctrl+F** to focus the search box and **Esc** or **×** to clear it.
 - Compare installed versions and filter results by Adobe or Autodesk.
 - Browse online releases and open or copy magnet links.
 - Switch between UzTracker (default) and RuTracker.
@@ -41,6 +42,6 @@ Prebuilt Windows x64 binaries are available on the [Releases page](https://githu
 
 ## License
 
-This project is a modified version of [oSumAtrIX/m0nkrus-adobe-tracker](https://github.com/oSumAtrIX/m0nkrus-adobe-tracker). Changes in v0.5.0 (December 29, 2026) include Autodesk support, tracker selection, shared session management and coordinated cache updates.
+This project is a modified version of [oSumAtrIX/m0nkrus-adobe-tracker](https://github.com/oSumAtrIX/m0nkrus-adobe-tracker). Changes in v0.5.0 (December 29, 2026) include Autodesk support, tracker selection, shared session management and coordinated cache updates. Version 0.5.1 (December 29, 2026) adds live search and fixes duplicate magnet tooltips.
 
 Licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
