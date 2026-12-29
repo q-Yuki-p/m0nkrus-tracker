@@ -19,3 +19,5 @@ id_ed25519
 /uztracker-cookie.txt
 /uztracker-shared.json
 /online-cache*.tsv
+
+/docs/
